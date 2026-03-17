@@ -1,13 +1,23 @@
 import requests
+from tqdm import tqdm
+import time
 
-url = "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt"
+def download_dataset(url, filename):
+    response = requests.get(url, stream=True)
+    dataset_size = int(response.headers.get('content-length', 0))
 
-response = requests.get(url)
+    with tqdm(total=dataset_size, unit='B', unit_scale=True, desc=filename) as progress_bar:
+        with open(filename, 'w', encoding='utf-8') as f:
+            for chunk in response.iter_content(chunk_size=1024):
+                f.write(chunk.decode("utf-8"))
+                progress_bar.update(len(chunk))
 
-with open('tiny_shakespear.txt', 'w', encoding='utf-8') as file:
-    file.write(response.text)
 
-with open('tiny_shakespear.txt', 'r', encoding='utf-8') as file:
-    data = file.read()
+def read_dataset(filename):
+    with open(filename,'r', encoding="utf-8") as f:
+        return f.read()
+
+download_dataset("https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt", "tiny_shakespear.txt")
+data = read_dataset("tiny_shakespear.txt")
 
 print(f"Fist 10 character of the data: {data[:10]}")
